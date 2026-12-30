@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+backend/src/generated/
+backend/uploads/
+*.log
+.DS_Store

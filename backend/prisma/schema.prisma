@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  CASHIER
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+}
+
+enum OrderStatus {
+  OPEN
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  username     String   @unique
+  passwordHash String
+  role         Role     @default(CASHIER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  orders   Order[]
+  payments Payment[]
+
+  @@map("users")
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  menus Menu[]
+
+  @@map("categories")
+}
+
+model Menu {
+  id          Int      @id @default(autoincrement())
+  categoryId  Int
+  name        String
+  price       Int // rupiah, tanpa desimal
+  description String?
+  imageUrl    String?
+  isAvailable Boolean  @default(true)
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  category   Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  orderItems OrderItem[]
+
+  @@index([categoryId])
+  @@map("menus")
+}
+
+model DiningTable {
+  id        Int      @id @default(autoincrement())
+  number    Int      @unique
+  capacity  Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  orders Order[]
+
+  @@map("dining_tables")
+}
+
+model Order {
+  id            Int           @id @default(autoincrement())
+  type          OrderType
+  status        OrderStatus   @default(OPEN)
+  paymentStatus PaymentStatus @default(UNPAID)
+  tableId       Int?
+  createdById   Int
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+  completedAt   DateTime?     @db.Timestamptz(3)
+  cancelledAt   DateTime?     @db.Timestamptz(3)
+
+  table     DiningTable? @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  createdBy User         @relation(fields: [createdById], references: [id])
+  items     OrderItem[]
+  payment   Payment?
+
+  @@index([tableId])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  menuId    Int
+  menuName  String // salinan nama saat dipesan
+  unitPrice Int // salinan harga saat dipesan
+  quantity  Int
+  note      String?
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menu  Menu  @relation(fields: [menuId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model Payment {
+  id             Int      @id @default(autoincrement())
+  orderId        Int      @unique // satu pesanan hanya satu pembayaran
+  cashierId      Int
+  invoiceNumber  String   @unique
+  totalAmount    Int
+  amountReceived Int
+  changeAmount   Int
+  paidAt         DateTime @default(now()) @db.Timestamptz(3)
+
+  order   Order @relation(fields: [orderId], references: [id])
+  cashier User  @relation(fields: [cashierId], references: [id])
+
+  @@index([paidAt])
+  @@map("payments")
+}
