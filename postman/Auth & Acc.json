@@ -1,0 +1,237 @@
+{
+  "info": {
+    "_exporter_id": "55109952",
+    "_postman_id": "5c8f2a39-fa9d-498a-85c5-67874ad253a8",
+    "name": "escofy",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "raw": "{{baseUrl}}/health"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Foundation"
+    },
+    {
+      "item": [
+        {
+          "name": "Login admin",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{ \"username\": \"admin\", \"password\": \"n%40ruto143\" }"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ],
+              "port": "3000",
+              "protocol": "http",
+              "raw": "http://localhost:3000/api/auth/login"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get profile",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{json_web_token_02vz}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ],
+              "port": "3000",
+              "protocol": "http",
+              "raw": "http://localhost:3000/api/auth/me"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add cashier",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{json_web_token_02vz}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{ \"name\": \"Kasir Satu\", \"username\": \"kasir1\", \"password\": \"kasir123\" }"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "port": "3000",
+              "protocol": "http",
+              "raw": "http://localhost:3000/api/users"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login cashier",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{ \"username\": \"kasir1\", \"password\": \"kasir123\" }"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ],
+              "port": "3000",
+              "protocol": "http",
+              "raw": "http://localhost:3000/api/auth/login"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cashier forbidden (403)",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{json_web_token_06ak}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "port": "3000",
+              "protocol": "http",
+              "raw": "http://localhost:3000/api/users"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List cashiers",
+          "request": {
+            "auth": {
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{json_web_token_1czh}}"
+                }
+              ],
+              "type": "bearer"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "port": "3000",
+              "protocol": "http",
+              "raw": "http://localhost:3000/api/users"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Account"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "json_web_token_02vz",
+      "secret": true
+    }
+  ]
+}
